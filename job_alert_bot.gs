@@ -71,7 +71,7 @@ const CONFIG = {
 
   FEEDS: [
     { name: 'Himalayas', url: 'https://himalayas.app/jobs/rss' },
-    { name: 'Remotive', url: 'https://remotive.com/feed' },
+    { name: 'Remotive', url: 'https://remotive.com/remote-jobs/feed' },
     { name: 'We Work Remotely', url: 'https://weworkremotely.com/remote-jobs.rss' },
     { name: 'Jobicy', url: 'https://jobicy.com/jobs/feed' }
   ],
@@ -96,12 +96,15 @@ const CONFIG = {
 /* Setup                                                               */
 /* ------------------------------------------------------------------ */
 
+// Column headings for the Jobs (and Rejected) sheet.
+const JOB_HEADERS = [
+  'Found', 'Source', 'Title', 'Company and location', 'Link', 'Eligibility', 'Fit',
+  'Timezone', 'Contractor ok', 'Skills gap', 'Evidence', 'Summary', 'Emailed'
+];
+
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  ensureSheet_(ss, 'Jobs', [
-    'Found', 'Source', 'Title', 'Company and location', 'Link', 'Eligibility', 'Fit',
-    'Timezone', 'Contractor ok', 'Skills gap', 'Evidence', 'Summary', 'Emailed'
-  ]);
+  ensureSheet_(ss, 'Jobs', JOB_HEADERS);
   ensureSheet_(ss, 'Seen', ['Link', 'Date']);
 
   ScriptApp.getProjectTriggers().forEach(function (t) {
@@ -131,7 +134,7 @@ function run() {
   if (!key) throw new Error('Add ANTHROPIC_API_KEY under Project Settings > Script properties.');
 
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const jobsSheet = ensureSheet_(ss, 'Jobs', []);
+  const jobsSheet = ensureSheet_(ss, 'Jobs', JOB_HEADERS);
   const seenSheet = ensureSheet_(ss, 'Seen', ['Link', 'Date']);
 
   // Load links we have already handled.
@@ -216,10 +219,7 @@ function run() {
       jobsSheet.getRange(jobsSheet.getLastRow() + 1, 1, newRows.length, newRows[0].length).setValues(newRows);
     }
     if (rejectedRows.length) {
-      const rej = ensureSheet_(ss, 'Rejected', [
-        'Found', 'Source', 'Title', 'Company and location', 'Link', 'Eligibility', 'Fit',
-        'Timezone', 'Contractor ok', 'Skills gap', 'Evidence', 'Summary', 'Emailed'
-      ]);
+      const rej = ensureSheet_(ss, 'Rejected', JOB_HEADERS);
       rej.getRange(rej.getLastRow() + 1, 1, rejectedRows.length, rejectedRows[0].length).setValues(rejectedRows);
     }
     if (newSeen.length) {
